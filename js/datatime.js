@@ -72,7 +72,7 @@
             const ganZhi = lunar.getYearInGanZhi();   // 干支纪年
             const zodiac = lunar.getYearShengXiao();  // 生肖
 
-            lunarElem.textContent = `农历 ${monthChinese}月${dayChinese} | ${ganZhi}年[${zodiac}]`;
+            lunarElem.textContent = `农历 ${monthChinese}月${dayChinese} | ${ganZhi}年 [${zodiac}]`;
         } catch (error) {
             console.error('更新农历信息失败:', error);
             lunarElem.textContent = '农历信息不可用';
