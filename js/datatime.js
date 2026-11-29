@@ -1,4 +1,4 @@
-(function() {
+(function () {
     'use strict';
 
     // ==================== DOM 引用 ====================
@@ -68,10 +68,11 @@
             // 日期（中文）
             const dayChinese = lunar.getDayInChinese(); // 如 "初一"
 
-            // 生肖
-            const zodiac = lunar.getYearShengXiao();
+            // 干支年（如 "丙午"）与生肖（如 "马"）
+            const ganZhi = lunar.getYearInGanZhi();   // 干支纪年
+            const zodiac = lunar.getYearShengXiao();  // 生肖
 
-            lunarElem.textContent = `农历 ${monthChinese}月${dayChinese} | ${zodiac}年`;
+            lunarElem.textContent = `农历 ${monthChinese}月${dayChinese} | ${ganZhi}年[${zodiac}]`;
         } catch (error) {
             console.error('更新农历信息失败:', error);
             lunarElem.textContent = '农历信息不可用';
