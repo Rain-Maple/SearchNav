@@ -13,9 +13,27 @@ class PasswordGenerator extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>
         :host {
+          /* 主题变量（浅色为默认值） */
           --primary-color: #2196F3;
+          --title-color: #2196F3;
           --background: rgba(255, 255, 255, 0.65);
+          --text-primary: #000;
+          --text-muted: #666;
+          --output-bg: #f8f9fa;
+          --output-border: #ddd;
+          --item-bg: rgba(255, 255, 255, 0.5);
+          --item-bg-hover: rgba(255, 255, 255, 0.7);
+          --item-border: rgba(0, 0, 0, 0.1);
+          --slider-bg: #ccc;
+          --close-color: #666;
+          --close-hover-color: #c0392b;
+          --close-hover-bg: rgba(0, 0, 0, 0);
+          --close-active-bg: rgba(0, 0, 0, 0.25);
+          --container-shadow: 0 0 0 1px rgba(255, 255, 255, .3) inset,
+                              0 1px 16px rgba(0, 0, 0, 0.6);
           --border-radius: 12px;
+
+          color-scheme: light dark;
           display: block;
           font-family: system-ui;
           position: fixed;
@@ -29,12 +47,33 @@ class PasswordGenerator extends HTMLElement {
           backdrop-filter: blur(10px);
         }
 
+        /* 深色模式覆盖 */
+        @media (prefers-color-scheme: dark) {
+          :host {
+            --title-color: #64B5F6;
+            --background: rgba(28, 30, 34, 0.85);
+            --text-primary: #e8eaed;
+            --text-muted: #9aa0a6;
+            --output-bg: #24262a;
+            --output-border: #3c4043;
+            --item-bg: rgba(255, 255, 255, 0.05);
+            --item-bg-hover: rgba(255, 255, 255, 0.1);
+            --item-border: rgba(255, 255, 255, 0.12);
+            --slider-bg: #5f6368;
+            --close-color: #9aa0a6;
+            --close-hover-color: #ff6b6b;
+            --close-hover-bg: rgba(255, 255, 255, 0);
+            --close-active-bg: rgba(255, 255, 255, 0.15);
+            --container-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+                                0 1px 16px rgba(0, 0, 0, 0.8);
+          }
+        }
+
         .container {
           padding: 25px;
           background: var(--background);
           border-radius: var(--border-radius);
-          box-shadow: 0 0 0 1px rgba(255, 255, 255, .3) inset,
-                    0 1px 16px rgba(0, 0, 0, 0.6);
+          box-shadow: var(--container-shadow);
           user-select: none;
         }
 
@@ -43,26 +82,26 @@ class PasswordGenerator extends HTMLElement {
           font-size: 20px;
           padding: 0 0 15px 0;
           font-weight: bold;
-          color: var(--primary-color);
+          color: var(--title-color);
           text-align: center;
           position: relative;
         }
 
         .close-btn {
-            position: absolute;
-            right: 0;
-            top: 0;
-            background: none;
-            border: none;
-            font-size: 24px;
-            cursor: pointer;
-            color: #666;
-            padding: 0 8px;
-            line-height: 1;
+          position: absolute;
+          right: 0;
+          top: 0;
+          background: none;
+          border: none;
+          font-size: 24px;
+          cursor: pointer;
+          color: var(--close-color);
+          padding: 0 8px;
+          line-height: 1;
         }
 
-        .close-btn:active { background: rgba(0,0,0,0.25); }
-        .close-btn:hover { background: rgba(0,0,0,0); color: #c0392b; }
+        .close-btn:active { background: var(--close-active-bg); }
+        .close-btn:hover { background: var(--close-hover-bg); color: var(--close-hover-color); }
 
         .result-area {
           position: relative;
@@ -74,10 +113,10 @@ class PasswordGenerator extends HTMLElement {
           box-sizing: border-box;
           padding: 16px 12px;
           height: 60px;
-          border: 2px solid #ddd;
+          border: 2px solid var(--output-border);
           border-radius: 8px;
           font-size: 16px;
-          background: #f8f9fa;
+          background: var(--output-bg);
           cursor: pointer;
           transition: all 0.3s;
           text-align: center;
@@ -86,13 +125,18 @@ class PasswordGenerator extends HTMLElement {
           justify-content: center;
           word-break: break-all;
           overflow: auto;
-          color: #666;
+          color: var(--text-muted);
+        }
+
+        /* 生成密码后切换为高对比文字 */
+        #password-output.has-value {
+          color: var(--text-primary);
         }
 
         .hint {
           position: absolute;
           font-size: 12px;
-          color: #666;
+          color: var(--text-muted);
           pointer-events: none;
           display: none;
         }
@@ -118,15 +162,16 @@ class PasswordGenerator extends HTMLElement {
           align-items: center;
           justify-content: space-between;
           padding: 12px 15px;
-          background: rgba(255, 255, 255, 0.5);
+          background: var(--item-bg);
           backdrop-filter: blur(5px);
           border-radius: 8px;
-          border: 1px solid rgba(0, 0, 0, 0.1);
+          border: 1px solid var(--item-border);
           transition: all 0.3s;
+          color: var(--text-primary);
         }
 
         .option-item:hover {
-          background: rgba(255, 255, 255, 0.7);
+          background: var(--item-bg-hover);
         }
 
         .length-control {
@@ -135,14 +180,16 @@ class PasswordGenerator extends HTMLElement {
           gap: 10px;
           margin-bottom: 15px;
           padding: 12px 15px;
-          background: rgba(255, 255, 255, 0.5);
+          background: var(--item-bg);
           backdrop-filter: blur(5px);
           border-radius: 8px;
-          border: 1px solid rgba(0, 0, 0, 0.1);
+          border: 1px solid var(--item-border);
+          color: var(--text-primary);
         }
 
         input[type="range"] {
           flex-grow: 1;
+          accent-color: var(--primary-color);
         }
 
         .generate-btn {
@@ -178,7 +225,7 @@ class PasswordGenerator extends HTMLElement {
           left: 0;
           right: 0;
           bottom: 0;
-          background-color: #ccc;
+          background-color: var(--slider-bg);
           transition: .4s;
           border-radius: 24px;
         }
@@ -207,28 +254,28 @@ class PasswordGenerator extends HTMLElement {
           :host {
             width: 85%;
           }
-          
+
           .container {
             padding: 15px;
           }
-          
+
           #password-output {
             height: 65px;
             font-size: 14px;
           }
-          
+
           .options {
             gap: 10px;
           }
-          
+
           .length-control {
             flex-wrap: wrap;
           }
-          
+
           .generate-btn {
             padding: 10px;
           }
-          
+
           .option-item {
             padding: 10px 12px;
           }
@@ -240,7 +287,7 @@ class PasswordGenerator extends HTMLElement {
             密码生成器
             <button class="close-btn" aria-label="关闭">✕</button>
         </div>
-        
+
         <div class="result-area">
           <div id="password-output">请点击生成密码按钮</div>
           <div class="hint click-hint">点击密码就可复制</div>
@@ -397,13 +444,13 @@ class PasswordGenerator extends HTMLElement {
 
     const password = this._generatePassword(config);
     this.$output.textContent = password;
-    this.$output.style.color = '#000'; // 生成密码后改为黑色文字
 
     if (!password.startsWith('请至少选择一种字符类型')) {
+      this.$output.classList.add('has-value');   // 主题自适应的高对比文字
       this.$clickHint.style.display = 'block';
     } else {
+      this.$output.classList.remove('has-value'); // 错误提示保持弱化色
       this.$clickHint.style.display = 'none';
-      this.$output.style.color = '#666'; // 错误提示保持灰色
     }
   }
 
@@ -433,7 +480,7 @@ class PasswordGenerator extends HTMLElement {
     this.$copiedHint.style.display = 'block';
     setTimeout(() => {
       this.$copiedHint.style.display = 'none';
-    }, 2000); // 2秒后隐藏提示
+    }, 2000);
   }
 }
 
