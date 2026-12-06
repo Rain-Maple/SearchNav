@@ -23,9 +23,41 @@ class WeatherCard extends HTMLElement {
     this.shadowRoot.innerHTML = `
             <style>
                 :host {
+                    /* ===== 主题变量（浅色为默认值） ===== */
                     --primary-color: #0d528a;
+                    --text-primary: #1e4663;   /* 主要数值文字 */
+                    --text-label: #1f3a5f;     /* 标签文字 */
+                    --text-soft: #2a5a7c;      /* 次要文字（体感/日出日落/图标按钮） */
+                    --text-muted: #7a8a99;     /* 弱化灰字 */
+
                     --card-bg: rgba(255, 255, 255, 0.66);
+                    --card-shadow: 0 20px 35px rgba(0, 0, 0, 0.2),
+                                   0 0 0 1px rgba(255, 255, 255, 0.4) inset;
+
+                    --header-border: rgba(255, 255, 255, 0.3);
+
+                    --location-bar-bg: rgba(245, 248, 250, 0.7);
+                    --location-border: rgba(0, 0, 0, 0.05);
+
+                    --pill-bg: rgba(255, 255, 245, 0.69);   /* 城市名/描述/信息栏 */
+                    --section-bg: rgba(255, 255, 245, 0.6); /* 当前天气区块 */
+
+                    --tile-bg: #ffffff;                      /* 小时/预报卡片 */
+                    --tile-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+
+                    --hover-danger: #c0392b;
+                    --active-bg: rgba(0, 0, 0, 0.25);
+
+                    --footer-bg: rgba(0, 0, 0, 0.03);
+                    --footer-color: #4a627a;
+
+                    --loading-color: #2c5a7a;
+                    --error-color: #c0392b;
+                    --retry-bg: #2c7cb6;
+
                     --border-radius: 24px;
+
+                    color-scheme: light dark;
                     display: block;
                     position: fixed;
                     top: 50%;
@@ -35,17 +67,58 @@ class WeatherCard extends HTMLElement {
                     width: 90%;
                     max-width: 520px;
                     min-width: 280px;
+                    color: var(--text-primary);
+                    /* 让 backdrop-filter 的模糊层也走圆角，避免边缘隐约直角 */
+                    border-radius: var(--border-radius);
                     backdrop-filter: blur(8px);
+                    -webkit-backdrop-filter: blur(8px);
                     font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
                     transition: box-shadow 0.2s;
+                }
+
+                /* ===== 深色模式覆盖 ===== */
+                @media (prefers-color-scheme: dark) {
+                    :host {
+                        --primary-color: #64b5f6;
+                        --text-primary: #e8eaed;
+                        --text-label: #dfe3e8;
+                        --text-soft: #a8bccd;
+                        --text-muted: #8b939a;
+
+                        --card-bg: rgba(28, 30, 34, 0.85);
+                        --card-shadow: 0 20px 35px rgba(0, 0, 0, 0.55),
+                                       0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+
+                        --header-border: rgba(255, 255, 255, 0.1);
+
+                        --location-bar-bg: rgba(255, 255, 255, 0.05);
+                        --location-border: rgba(255, 255, 255, 0.08);
+
+                        --pill-bg: rgba(255, 255, 255, 0.08);
+                        --section-bg: rgba(255, 255, 255, 0.05);
+
+                        --tile-bg: #2a2d31;
+                        --tile-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+
+                        --hover-danger: #ff6b6b;
+                        --active-bg: rgba(255, 255, 255, 0.15);
+
+                        --footer-bg: rgba(255, 255, 255, 0.04);
+                        --footer-color: #9fb0c0;
+
+                        --loading-color: #9fc4e0;
+                        --error-color: #ff7b72;
+                        --retry-bg: #3a8fd0;
+                    }
                 }
 
                 .glass-card {
                     background: var(--card-bg);
                     border-radius: var(--border-radius);
-                    box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255,255,255,0.4) inset;
+                    box-shadow: var(--card-shadow);
                     overflow: hidden;
                     backdrop-filter: blur(2px);
+                    -webkit-backdrop-filter: blur(2px);
                 }
 
                 .drag-header {
@@ -54,7 +127,7 @@ class WeatherCard extends HTMLElement {
                     align-items: center;
                     padding: 12px 18px;
                     cursor: move;
-                    border-bottom: 1px solid rgba(255,255,255,0.3);
+                    border-bottom: 1px solid var(--header-border);
                     user-select: none;
                 }
 
@@ -68,7 +141,7 @@ class WeatherCard extends HTMLElement {
                 }
 
                 .close-btn {
-                    background: rgba(0, 0, 0, 0);
+                    background: transparent;
                     border: none;
                     font-size: 1.3rem;
                     cursor: pointer;
@@ -81,20 +154,21 @@ class WeatherCard extends HTMLElement {
                     transition: 0.2s;
                     line-height: 1;
                     padding: 0;
+                    color: var(--text-soft);
                     -webkit-tap-highlight-color: transparent;
                 }
-                .close-btn:active { background: rgba(0,0,0,0.25); }
-                .close-btn:hover { background: rgba(0,0,0,0); color: #c0392b; }
+                .close-btn:active { background: var(--active-bg); }
+                .close-btn:hover { background: transparent; color: var(--hover-danger); }
 
                 .location-bar {
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
                     padding: 10px 18px;
-                    background: rgba(245, 248, 250, 0.7);
+                    background: var(--location-bar-bg);
                     flex-wrap: wrap;
                     gap: 8px;
-                    border-bottom: 1px solid rgba(0,0,0,0.05);
+                    border-bottom: 1px solid var(--location-border);
                 }
 
                 .location-info {
@@ -108,10 +182,10 @@ class WeatherCard extends HTMLElement {
                 }
                 .city-name {
                     font-weight: 600;
-                    background: rgba(255, 255, 245, 0.69);
+                    background: var(--pill-bg);
                     padding: 4px 12px;
                     border-radius: 30px;
-                    color: #1f3a5f;
+                    color: var(--text-label);
                     display: inline-block;
                     line-height: 1.2;
                     white-space: nowrap;
@@ -144,7 +218,7 @@ class WeatherCard extends HTMLElement {
                     white-space: nowrap;
                 }
                 .refresh-icon {
-                    background: rgba(44,124,182,0);
+                    background: transparent;
                     border: none;
                     border-radius: 50%;
                     width: 32px;
@@ -153,9 +227,10 @@ class WeatherCard extends HTMLElement {
                     font-size: 1.1rem;
                     transition: 0.2s;
                     flex-shrink: 0;
+                    color: var(--text-soft);
                 }
-                .refresh-icon:active { background: rgba(44,124,182,0); }
-                .refresh-icon:hover { background: rgba(0,0,0,0); transform: rotate(25deg); }
+                .refresh-icon:active { background: transparent; }
+                .refresh-icon:hover { background: transparent; transform: rotate(25deg); }
 
                 .weather-dynamic {
                     padding: 0.8rem 1rem 1.2rem;
@@ -167,7 +242,7 @@ class WeatherCard extends HTMLElement {
                     display: flex;
                     flex-wrap: wrap;
                     gap: 16px;
-                    background: rgba(255,255,245,0.6);
+                    background: var(--section-bg);
                     border-radius: 1.5rem;
                     padding: 1rem;
                     margin-bottom: 1rem;
@@ -193,15 +268,16 @@ class WeatherCard extends HTMLElement {
                     font-size: 2.4rem;
                     font-weight: 700;
                     line-height: 1;
-                    color: #1e4663;
+                    color: var(--text-primary);
                 }
                 .feels-like {
                     font-size: 0.75rem;
                     margin-top: 4px;
-                    color: #2a5a7c;
+                    color: var(--text-soft);
                 }
                 .desc-badge {
-                    background: rgba(255, 255, 245, 0.69);
+                    background: var(--pill-bg);
+                    color: var(--text-label);
                     display: inline-block;
                     padding: 3px 10px;
                     border-radius: 30px;
@@ -214,7 +290,7 @@ class WeatherCard extends HTMLElement {
                     gap: 12px;
                     margin-top: 8px;
                     font-size: 0.75rem;
-                    color: #2a5a7c;
+                    color: var(--text-soft);
                 }
                 .sun-item {
                     display: flex;
@@ -223,7 +299,7 @@ class WeatherCard extends HTMLElement {
                 }
 
                 .info-column {
-                    background: rgba(255, 255, 245, 0.69);
+                    background: var(--pill-bg);
                     border-radius: 20px;
                     padding: 10px 16px;
                     min-width: 120px;
@@ -240,11 +316,11 @@ class WeatherCard extends HTMLElement {
                 }
                 .info-label {
                     font-weight: 500;
-                    color: #1f3a5f;
+                    color: var(--text-label);
                 }
                 .info-value {
                     font-weight: 600;
-                    color: #1e4663;
+                    color: var(--text-primary);
                 }
 
                 .hourly-title, .forecast-title {
@@ -253,7 +329,7 @@ class WeatherCard extends HTMLElement {
                     display: flex;
                     align-items: center;
                     gap: 6px;
-                    color: #1f3a5f;
+                    color: var(--text-label);
                     font-size: 0.9rem;
                 }
                 .hourly-scroll, .forecast-scroll {
@@ -270,10 +346,11 @@ class WeatherCard extends HTMLElement {
                     display: none;              /* Chrome/Safari/Opera */
                 }
                 .hour-card, .forecast-card {
-                    background: white;
+                    background: var(--tile-bg);
+                    color: var(--text-primary);
                     text-align: center;
                     border-radius: 1rem;
-                    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+                    box-shadow: var(--tile-shadow);
                     flex-shrink: 0;
                 }
                 .hour-card {
@@ -294,7 +371,7 @@ class WeatherCard extends HTMLElement {
                 }
                 .hour-feels {
                     font-size: 0.6rem;
-                    color: gray;
+                    color: var(--text-muted);
                 }
                 .forecast-card {
                     min-width: 80px;
@@ -314,23 +391,23 @@ class WeatherCard extends HTMLElement {
                 }
                 .forecast-temp-min {
                     font-size: 0.65rem;
-                    color: gray;
+                    color: var(--text-muted);
                     margin-left: 3px;
                 }
 
                 .loading, .error-msg {
                     text-align: center;
                     padding: 1.5rem;
-                    color: #2c5a7a;
+                    color: var(--loading-color);
                     font-size: 0.9rem;
                 }
-                .error-msg { color: #c0392b; }
+                .error-msg { color: var(--error-color); }
                 footer {
                     font-size: 0.6rem;
                     text-align: center;
-                    background: rgba(0,0,0,0.03);
+                    background: var(--footer-bg);
                     padding: 6px;
-                    color: #4a627a;
+                    color: var(--footer-color);
                 }
 
                 @media (max-width: 640px) {
@@ -646,7 +723,7 @@ class WeatherCard extends HTMLElement {
           if (
             container.scrollLeft <= 0 ||
             container.scrollLeft >=
-              container.scrollWidth - container.clientWidth
+            container.scrollWidth - container.clientWidth
           ) {
             inertiaFrame = null;
             return;
@@ -714,7 +791,7 @@ class WeatherCard extends HTMLElement {
     }
     this._checkCityNameOverflow();
     await this._loadWeatherData(lat, lon, false);
-    this._fetchLocationName(lat, lon).catch(() => {});
+    this._fetchLocationName(lat, lon).catch(() => { });
   }
 
   _getUserPosition() {
@@ -752,7 +829,7 @@ class WeatherCard extends HTMLElement {
     } catch (err) {
       if (err.name === "AbortError") return;
       console.error(err);
-      this.$content.innerHTML = `<div class="error-msg">⚠️ 加载失败: ${err.message}<br><button id="retryLocal" style="margin-top:10px;background:#2c7cb6;color:white;border:none;padding:6px 16px;border-radius:30px;font-size:0.8rem;">重试</button></div>`;
+      this.$content.innerHTML = `<div class="error-msg">⚠️ 加载失败: ${err.message}<br><button id="retryLocal" style="margin-top:10px;background:var(--retry-bg);color:#fff;border:none;padding:6px 16px;border-radius:30px;font-size:0.8rem;cursor:pointer;">重试</button></div>`;
       const retryBtn = this.$content.querySelector("#retryLocal");
       if (retryBtn)
         retryBtn.onclick = () => this._loadWeatherData(lat, lon, true);
@@ -1007,7 +1084,7 @@ class WeatherCard extends HTMLElement {
           let cityName =
             data.result.formatted_address ||
             data.result.addressComponent?.city +
-              data.result.addressComponent?.district ||
+            data.result.addressComponent?.district ||
             null;
           if (cityName && cityName !== "undefinedundefined") {
             cityName =
