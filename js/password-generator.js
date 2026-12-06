@@ -44,6 +44,8 @@ class PasswordGenerator extends HTMLElement {
           width: 90%;
           max-width: 500px;
           min-width: 300px;
+          border-radius: var(--border-radius);
+          -webkit-backdrop-filter: blur(10px);
           backdrop-filter: blur(10px);
         }
 
